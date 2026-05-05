@@ -1,0 +1,475 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column}
+.app{background:var(--color-background-tertiary);min-height:700px;display:flex;flex-direction:column}
+
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.topbar-title{font-size:16px;font-weight:500;flex:1}
+.topbar-sub{font-size:12px;color:var(--color-text-secondary)}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:#1D9E75;color:#E1F5EE;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+
+.nav{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-tab{padding:10px 14px;font-size:12px;white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent;color:var(--color-text-secondary)}
+.nav-tab.active{color:#0F6E56;border-bottom-color:#1D9E75;font-weight:500}
+
+.content{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:14px}
+.card-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.field input,.field select{width:100%;font-size:14px;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.field input.err{border-color:#E24B4A}
+
+.btn-primary{width:100%;padding:12px;background:#1D9E75;color:#E1F5EE;border:none;border-radius:var(--border-radius-lg);font-size:14px;font-weight:500;cursor:pointer;margin-top:4px}
+.btn-primary:hover{background:#0F6E56}
+.btn-ghost{background:none;border:none;color:#1D9E75;font-size:13px;cursor:pointer;padding:4px;text-decoration:underline}
+.btn-outline{padding:8px 14px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;color:var(--color-text-primary);display:flex;align-items:center;gap:6px}
+
+.err-msg{font-size:12px;color:#A32D2D;margin-top:4px;display:none}
+.ok-msg{font-size:12px;color:#085041;margin-top:4px;display:none}
+
+.lock-overlay{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:12px}
+.lock-icon{width:52px;height:52px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center}
+.lock-title{font-size:16px;font-weight:500}
+.lock-sub{font-size:13px;color:var(--color-text-secondary);line-height:1.5}
+
+.product-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:12px;display:flex;align-items:center;gap:12px}
+.prod-thumb{width:60px;height:60px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.prod-info{flex:1;min-width:0}
+.prod-name{font-size:14px;font-weight:500;margin-bottom:2px}
+.prod-unit{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.prod-price{font-size:15px;font-weight:500;color:#0F6E56}
+.prod-vat{font-size:11px;color:var(--color-text-tertiary)}
+.prod-locked{font-size:13px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:4px}
+
+.qty-control{display:flex;align-items:center;flex-shrink:0}
+.qty-btn{width:30px;height:30px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.qty-btn:first-child{border-radius:var(--border-radius-md) 0 0 var(--border-radius-md)}
+.qty-btn:last-child{border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.qty-btn.add-first{background:#1D9E75;color:#E1F5EE;border-color:#1D9E75;border-radius:var(--border-radius-md)}
+.qty-val{width:30px;height:30px;border-top:0.5px solid var(--color-border-secondary);border-bottom:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;background:var(--color-background-secondary)}
+
+.cart-footer{background:var(--color-background-primary);border-top:0.5px solid var(--color-border-secondary);padding:14px 16px}
+.cart-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cart-label{font-size:13px;color:var(--color-text-secondary)}
+.cart-total{font-size:20px;font-weight:500}
+.checkout-btn{width:100%;padding:12px;background:#1D9E75;color:#E1F5EE;border:none;border-radius:var(--border-radius-lg);font-size:15px;font-weight:500;cursor:pointer}
+.checkout-btn:hover{background:#0F6E56}
+
+.status-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500}
+.s-ceka{background:#FAEEDA;color:#633806}
+.s-schvalen{background:#E1F5EE;color:#085041}
+.s-zamitnout{background:#FCEBEB;color:#A32D2D}
+
+.user-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.user-row:last-child{border-bottom:none;padding-bottom:0}
+.user-av{width:36px;height:36px;border-radius:50%;background:#E1F5EE;color:#085041;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:14px;font-weight:500}
+.user-email{font-size:12px;color:var(--color-text-secondary)}
+.approve-btns{display:flex;gap:6px}
+.abtn{padding:5px 10px;border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)}
+.abtn.green{background:#1D9E75;color:#E1F5EE;border-color:#1D9E75}
+.abtn.red{background:#E24B4A;color:white;border-color:#E24B4A}
+
+.divider{text-align:center;font-size:12px;color:var(--color-text-tertiary);padding:8px 0;position:relative}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:0.5px;background:var(--color-border-tertiary)}
+.divider::before{left:0}.divider::after{right:0}
+</style>
+
+<h2 class="sr-only">Eshop se zákaznickou registrací a schvalováním adminem</h2>
+
+<div class="app" id="app">
+
+  <div id="screen-uvod" class="screen active">
+    <div style="background:var(--color-background-primary);padding:24px 20px 20px;border-bottom:0.5px solid var(--color-border-tertiary);text-align:center">
+      <div style="width:56px;height:56px;border-radius:50%;background:#1D9E75;margin:0 auto 12px;display:flex;align-items:center;justify-content:center">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E1F5EE" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+      <div style="font-size:20px;font-weight:500;margin-bottom:4px">Potraviny Novák</div>
+      <div style="font-size:13px;color:var(--color-text-secondary)">Velkoobchod · Ostrava</div>
+    </div>
+    <div style="padding:20px;display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="text-align:center;padding:20px">
+        <div style="font-size:14px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5">Pro zobrazení cen a objednávání se musíš přihlásit nebo registrovat.</div>
+        <button class="btn-primary" style="margin-bottom:10px" onclick="show('screen-login')">Přihlásit se</button>
+        <div class="divider">nebo</div>
+        <button class="btn-primary" style="margin-top:10px;background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary)" onclick="show('screen-reg')">Registrovat se</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Produkty bez přihlášení</div>
+        <div class="product-card" style="margin-bottom:8px">
+          <div class="prod-thumb">🍞</div>
+          <div class="prod-info">
+            <div class="prod-name">Celozrnný chléb</div>
+            <div class="prod-unit">750 g</div>
+            <div class="prod-locked"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Přihlaste se pro cenu</div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="prod-thumb">🥛</div>
+          <div class="prod-info">
+            <div class="prod-name">Mléko plnotučné</div>
+            <div class="prod-unit">1 l</div>
+            <div class="prod-locked"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Přihlaste se pro cenu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-login" class="screen">
+    <div style="padding:20px 16px 8px;display:flex;align-items:center;gap:10px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)">
+      <button onclick="show('screen-uvod')" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;font-size:13px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Zpět
+      </button>
+      <span style="font-size:16px;font-weight:500">Přihlášení</span>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="card">
+        <div class="field"><label>E-mail</label><input type="email" id="l-email" placeholder="vas@email.cz"/></div>
+        <div class="field"><label>Heslo</label><input type="password" id="l-pass" placeholder="••••••••"/></div>
+        <div class="err-msg" id="l-err">Nesprávný e-mail nebo heslo.</div>
+        <button class="btn-primary" onclick="doLogin()">Přihlásit se</button>
+        <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--color-text-secondary)">
+          Nemáš účet? <button class="btn-ghost" onclick="show('screen-reg')">Registruj se</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--color-text-tertiary);text-align:center;padding:4px">
+        Demo: email <strong>jan@firma.cz</strong> · heslo <strong>heslo123</strong>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-reg" class="screen">
+    <div style="padding:20px 16px 8px;display:flex;align-items:center;gap:10px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)">
+      <button onclick="show('screen-uvod')" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;font-size:13px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Zpět
+      </button>
+      <span style="font-size:16px;font-weight:500">Registrace</span>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="card">
+        <div class="card-title">Osobní údaje</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="field"><label>Jméno</label><input type="text" id="r-jmeno" placeholder="Jan"/></div>
+          <div class="field"><label>Příjmení</label><input type="text" id="r-prijmeni" placeholder="Novotný"/></div>
+        </div>
+        <div class="field"><label>E-mail</label><input type="email" id="r-email" placeholder="vas@email.cz"/></div>
+        <div class="field"><label>Telefon</label><input type="tel" id="r-tel" placeholder="+420 777 000 111"/></div>
+        <div class="field"><label>Heslo</label><input type="password" id="r-pass" placeholder="min. 6 znaků"/></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Firma (volitelné)</div>
+        <div class="field"><label>Název firmy</label><input type="text" id="r-firma" placeholder="ABC s.r.o."/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="field"><label>IČO</label><input type="text" id="r-ico" placeholder="12345678"/></div>
+          <div class="field"><label>DIČ</label><input type="text" id="r-dic" placeholder="CZ12345678"/></div>
+        </div>
+      </div>
+      <div class="err-msg" id="r-err" style="text-align:center">Vyplň povinná pole.</div>
+      <button class="btn-primary" onclick="doRegister()">Odeslat žádost o registraci</button>
+      <div style="font-size:12px;color:var(--color-text-tertiary);text-align:center;line-height:1.5">Po odeslání musí admin schválit tvůj účet. Dostaneš e-mail s potvrzením.</div>
+    </div>
+  </div>
+
+  <div id="screen-cekani" class="screen">
+    <div style="padding:40px 20px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+      <div style="width:64px;height:64px;border-radius:50%;background:#FAEEDA;display:flex;align-items:center;justify-content:center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#633806" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div style="font-size:18px;font-weight:500">Žádost odeslána</div>
+      <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.6;max-width:280px">Tvoje registrace čeká na schválení. Admin tě kontaktuje e-mailem nebo telefonem.</div>
+      <button class="btn-outline" onclick="show('screen-uvod')" style="margin-top:8px">Zpět na úvod</button>
+    </div>
+  </div>
+
+  <div id="screen-eshop" class="screen" style="flex:1">
+    <div class="topbar">
+      <div class="topbar-title">Obchod</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="position:relative">
+          <div style="width:36px;height:36px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;cursor:pointer" onclick="show('screen-kosik')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div id="cart-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#E24B4A;color:white;font-size:10px;font-weight:500;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center">0</div>
+        </div>
+        <div class="avatar-sm" id="user-av" onclick="show('screen-profil')">JN</div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-tab active" onclick="filterCat(this,'vse')">Vše</div>
+      <div class="nav-tab" onclick="filterCat(this,'potraviny')">Potraviny</div>
+      <div class="nav-tab" onclick="filterCat(this,'napoje')">Nápoje</div>
+      <div class="nav-tab" onclick="filterCat(this,'drogerie')">Drogerie</div>
+    </div>
+    <div class="content" id="product-list"></div>
+    <div class="cart-footer">
+      <div class="cart-row">
+        <div><div class="cart-label">Celkem s DPH</div><div style="font-size:12px;color:var(--color-text-tertiary)" id="cart-count">Košík je prázdný</div></div>
+        <div class="cart-total" id="cart-total">0,00 Kč</div>
+      </div>
+      <button class="checkout-btn" onclick="show('screen-kosik')">Zobrazit košík a objednat</button>
+    </div>
+  </div>
+
+  <div id="screen-kosik" class="screen">
+    <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)">
+      <button onclick="show('screen-eshop')" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;font-size:13px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Zpět
+      </button>
+      <span style="font-size:16px;font-weight:500">Košík</span>
+    </div>
+    <div style="padding:12px;flex:1;display:flex;flex-direction:column;gap:10px" id="kosik-content"></div>
+  </div>
+
+  <div id="screen-profil" class="screen">
+    <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)">
+      <button onclick="show('screen-eshop')" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;font-size:13px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Zpět
+      </button>
+      <span style="font-size:16px;font-weight:500">Můj profil</span>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="display:flex;align-items:center;gap:14px">
+        <div style="width:52px;height:52px;border-radius:50%;background:#1D9E75;color:#E1F5EE;font-size:18px;font-weight:500;display:flex;align-items:center;justify-content:center">JN</div>
+        <div>
+          <div style="font-size:16px;font-weight:500">Jan Novotný</div>
+          <div style="font-size:13px;color:var(--color-text-secondary)">jan@firma.cz</div>
+          <span class="status-badge s-schvalen" style="margin-top:4px">Schválený zákazník</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Moje objednávky</div>
+        <div style="padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500">#0042 <span style="color:#0F6E56">1 082,50 Kč</span></div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">Dnes 14:32 · 6 položek</div>
+        </div>
+        <div style="padding:8px 0">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500">#0038 <span style="color:#0F6E56">348,00 Kč</span></div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">4. 5. 2026 · 3 položky</div>
+        </div>
+      </div>
+      <button class="btn-outline" style="justify-content:center;color:#A32D2D;border-color:#F09595" onclick="doLogout()">Odhlásit se</button>
+    </div>
+  </div>
+
+  <div id="screen-admin-users" class="screen">
+    <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)">
+      <span style="font-size:16px;font-weight:500;flex:1">Správa zákazníků</span>
+      <button class="btn-outline" style="font-size:12px;padding:6px 10px" onclick="doLogout()">Odhlásit</button>
+    </div>
+    <div style="padding:12px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px"><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Čekají na schválení</div><div style="font-size:22px;font-weight:500;color:#BA7517" id="stat-ceka">2</div></div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px"><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Aktivních zákazníků</div><div style="font-size:22px;font-weight:500" id="stat-aktivni">3</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Čekají na schválení</div>
+        <div id="users-ceka"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Schválení zákazníci</div>
+        <div id="users-ok"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const USERS = [
+  {id:1, jmeno:'Jan', prijmeni:'Novotný', email:'jan@firma.cz', pass:'heslo123', firma:'ABC s.r.o.', tel:'+420 777 001 002', status:'ok', initials:'JN'},
+  {id:2, jmeno:'Admin', prijmeni:'', email:'admin@novak.cz', pass:'admin123', firma:'', tel:'', status:'admin', initials:'AD'},
+];
+const PENDING = [
+  {id:3, jmeno:'Petra', prijmeni:'Svobodová', email:'petra@xyz.cz', firma:'XYZ spol.', tel:'+420 603 111 222', status:'ceka'},
+  {id:4, jmeno:'Marek', prijmeni:'Král', email:'marek@kral.cz', firma:'', tel:'+420 777 333 444', status:'ceka'},
+];
+
+const PRODUCTS = [
+  {id:1,name:'Celozrnný chléb',unit:'750 g',price:42.90,vat:15,kat:'potraviny',emoji:'🍞'},
+  {id:2,name:'Mléko plnotučné',unit:'1 l',price:26.50,vat:15,kat:'potraviny',emoji:'🥛'},
+  {id:3,name:'Vejce M',unit:'10 ks',price:58.90,vat:15,kat:'potraviny',emoji:'🥚'},
+  {id:4,name:'Máslo 82%',unit:'250 g',price:69.90,vat:15,kat:'potraviny',emoji:'🧈'},
+  {id:5,name:'Kofola originál',unit:'1,5 l',price:29.90,vat:21,kat:'napoje',emoji:'🥤'},
+  {id:6,name:'Mattoni perlivá',unit:'1,5 l',price:19.90,vat:21,kat:'napoje',emoji:'💧'},
+  {id:7,name:'Prací gel Ariel',unit:'43 dávek',price:289.00,vat:21,kat:'drogerie',emoji:'🧴'},
+  {id:8,name:'Toaletní papír',unit:'16 rolí',price:149.90,vat:21,kat:'drogerie',emoji:'🧻'},
+];
+
+let currentUser = null;
+let cart = {};
+let pendingUsers = [...PENDING];
+let currentCat = 'vse';
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='screen-eshop') renderProducts();
+  if(id==='screen-kosik') renderKosik();
+  if(id==='screen-admin-users') renderAdminUsers();
+}
+
+function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass = document.getElementById('l-pass').value;
+  const err = document.getElementById('l-err');
+  const user = USERS.find(u=>u.email===email && u.pass===pass);
+  if(!user){err.style.display='block';return;}
+  err.style.display='none';
+  currentUser = user;
+  if(user.status==='admin') { show('screen-admin-users'); return; }
+  document.getElementById('user-av').textContent = user.initials;
+  show('screen-eshop');
+}
+
+function doRegister() {
+  const jmeno = document.getElementById('r-jmeno').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass = document.getElementById('r-pass').value;
+  const err = document.getElementById('r-err');
+  if(!jmeno||!email||pass.length<6){err.style.display='block';return;}
+  err.style.display='none';
+  show('screen-cekani');
+}
+
+function doLogout() {
+  currentUser = null;
+  cart = {};
+  show('screen-uvod');
+}
+
+function filterCat(el, cat) {
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentCat = cat;
+  renderProducts();
+}
+
+function renderProducts() {
+  const list = document.getElementById('product-list');
+  const prods = currentCat==='vse' ? PRODUCTS : PRODUCTS.filter(p=>p.kat===currentCat);
+  list.innerHTML = prods.map(p=>{
+    const qty = cart[p.id]||0;
+    const qtyHTML = qty===0
+      ? `<button class="qty-btn add-first" onclick="chg(${p.id},1)">+</button>`
+      : `<div class="qty-control"><button class="qty-btn" onclick="chg(${p.id},-1)">−</button><div class="qty-val">${qty}</div><button class="qty-btn" onclick="chg(${p.id},1)">+</button></div>`;
+    return `<div class="product-card">
+      <div class="prod-thumb">${p.emoji}</div>
+      <div class="prod-info">
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-unit">${p.unit}</div>
+        <div class="prod-price">${p.price.toFixed(2).replace('.',',')} Kč</div>
+        <div class="prod-vat">vč. ${p.vat}% DPH</div>
+      </div>
+      ${qtyHTML}
+    </div>`;
+  }).join('');
+  updateCartUI();
+}
+
+function chg(id,delta) {
+  const qty=(cart[id]||0)+delta;
+  if(qty<=0) delete cart[id]; else cart[id]=qty;
+  updateCartUI();
+  renderProducts();
+}
+
+function updateCartUI() {
+  let total=0,count=0;
+  Object.entries(cart).forEach(([id,qty])=>{
+    const p=PRODUCTS.find(x=>x.id==id);
+    if(p){total+=p.price*qty;count+=qty;}
+  });
+  document.getElementById('cart-total').textContent=total.toFixed(2).replace('.',',')+' Kč';
+  document.getElementById('cart-count').textContent=count>0?`${count} položek v košíku`:'Košík je prázdný';
+  const badge=document.getElementById('cart-badge');
+  badge.textContent=count;
+  badge.style.display=count>0?'flex':'none';
+}
+
+function renderKosik() {
+  const el=document.getElementById('kosik-content');
+  const items=Object.entries(cart).map(([id,qty])=>{
+    const p=PRODUCTS.find(x=>x.id==id);
+    return p?{p,qty}:null;
+  }).filter(Boolean);
+  if(!items.length){el.innerHTML='<div class="card" style="text-align:center;padding:24px;color:var(--color-text-secondary)">Košík je prázdný</div>';return;}
+  let total=items.reduce((s,{p,qty})=>s+p.price*qty,0);
+  el.innerHTML=`<div class="card">`+items.map(({p,qty})=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div style="font-size:22px">${p.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:500">${p.name}</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">×${qty} · ${(p.price*qty).toFixed(2).replace('.',',')} Kč</div>
+      </div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="chg(${p.id},-1);renderKosik()">−</button>
+        <div class="qty-val">${qty}</div>
+        <button class="qty-btn" onclick="chg(${p.id},1);renderKosik()">+</button>
+      </div>
+    </div>`).join('')+
+    `<div style="display:flex;justify-content:space-between;padding:12px 0 4px;font-weight:500">
+      <span>Celkem s DPH</span><span style="color:#0F6E56">${total.toFixed(2).replace('.',',')} Kč</span>
+    </div></div>
+    <button class="checkout-btn" onclick="sendPrompt('Zákazník chce dokončit objednávku: '+getCartStr())">Odeslat objednávku ↗</button>`;
+}
+
+function getCartStr() {
+  return Object.entries(cart).map(([id,qty])=>{
+    const p=PRODUCTS.find(x=>x.id==id);
+    return p?`${p.name} ×${qty}`:'';
+  }).filter(Boolean).join(', ');
+}
+
+function renderAdminUsers() {
+  const ceka = document.getElementById('users-ceka');
+  const ok = document.getElementById('users-ok');
+  document.getElementById('stat-ceka').textContent = pendingUsers.filter(u=>u.status==='ceka').length;
+  document.getElementById('stat-aktivni').textContent = USERS.filter(u=>u.status==='ok').length;
+  const pending = pendingUsers.filter(u=>u.status==='ceka');
+  if(!pending.length){ceka.innerHTML='<div style="font-size:13px;color:var(--color-text-tertiary);padding:8px 0">Žádné čekající žádosti</div>';}
+  else{ceka.innerHTML=pending.map(u=>`
+    <div class="user-row">
+      <div class="user-av">${u.jmeno[0]}${u.prijmeni[0]||''}</div>
+      <div class="user-info">
+        <div class="user-name">${u.jmeno} ${u.prijmeni}</div>
+        <div class="user-email">${u.email}${u.firma?' · '+u.firma:''}</div>
+      </div>
+      <div class="approve-btns">
+        <button class="abtn green" onclick="approve(${u.id})">✓</button>
+        <button class="abtn red" onclick="reject(${u.id})">✗</button>
+      </div>
+    </div>`).join('');}
+  const approved = USERS.filter(u=>u.status==='ok');
+  ok.innerHTML=approved.map(u=>`
+    <div class="user-row">
+      <div class="user-av">${u.initials}</div>
+      <div class="user-info">
+        <div class="user-name">${u.jmeno} ${u.prijmeni}</div>
+        <div class="user-email">${u.email}</div>
+      </div>
+      <span class="status-badge s-schvalen">Aktivní</span>
+    </div>`).join('');
+}
+
+function approve(id) {
+  const u = pendingUsers.find(x=>x.id===id);
+  if(u) u.status='schvalen';
+  renderAdminUsers();
+}
+function reject(id) {
+  pendingUsers = pendingUsers.filter(x=>x.id!==id);
+  renderAdminUsers();
+}
+</script>

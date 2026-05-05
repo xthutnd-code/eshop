@@ -1,0 +1,173 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); background: var(--color-background-tertiary); }
+
+.app { max-width: 390px; margin: 0 auto; background: var(--color-background-tertiary); min-height: 100vh; display: flex; flex-direction: column; }
+
+.topbar { background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+.topbar-title { font-size: 17px; font-weight: 500; flex: 1; }
+.cart-btn { position: relative; width: 36px; height: 36px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cart-badge { position: absolute; top: -4px; right: -4px; background: #D85A30; color: white; font-size: 10px; font-weight: 500; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+.tabs { background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 10px 16px; font-size: 13px; white-space: nowrap; cursor: pointer; border-bottom: 2px solid transparent; color: var(--color-text-secondary); transition: all 0.15s; }
+.tab.active { color: var(--color-text-primary); border-bottom-color: #1D9E75; font-weight: 500; }
+
+.product-list { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+
+.product-card { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 12px; display: flex; align-items: center; gap: 12px; }
+.product-img { width: 64px; height: 64px; border-radius: var(--border-radius-md); object-fit: cover; background: var(--color-background-secondary); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.product-info { flex: 1; min-width: 0; }
+.product-name { font-size: 14px; font-weight: 500; line-height: 1.3; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.product-unit { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.product-price { font-size: 15px; font-weight: 500; color: #0F6E56; }
+.product-vat { font-size: 11px; color: var(--color-text-tertiary); }
+
+.qty-control { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+.qty-btn { width: 30px; height: 30px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 18px; font-weight: 400; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.12s; line-height: 1; }
+.qty-btn:first-child { border-radius: var(--border-radius-md) 0 0 var(--border-radius-md); }
+.qty-btn:last-child { border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; }
+.qty-btn:hover { background: var(--color-background-secondary); }
+.qty-val { width: 30px; height: 30px; border-top: 0.5px solid var(--color-border-secondary); border-bottom: 0.5px solid var(--color-border-secondary); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; background: var(--color-background-secondary); }
+.qty-btn.add-first { background: #1D9E75; color: white; border-color: #1D9E75; border-radius: var(--border-radius-md); }
+.qty-btn.add-first:hover { background: #0F6E56; }
+
+.cart-footer { background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-secondary); padding: 16px; }
+.cart-summary { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.cart-label { font-size: 14px; color: var(--color-text-secondary); }
+.cart-total { font-size: 20px; font-weight: 500; }
+.checkout-btn { width: 100%; padding: 13px; background: #1D9E75; color: white; border: none; border-radius: var(--border-radius-lg); font-size: 15px; font-weight: 500; cursor: pointer; }
+.checkout-btn:hover { background: #0F6E56; }
+.cart-items-count { font-size: 12px; color: var(--color-text-secondary); }
+.empty-cart { font-size: 13px; color: var(--color-text-tertiary); text-align: center; padding: 4px 0; }
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-title">Obchod</div>
+    <div class="cart-btn" onclick="showCart()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <div class="cart-badge" id="cart-badge">0</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'potraviny')">Potraviny</div>
+    <div class="tab" onclick="switchTab(this,'napoje')">Nápoje</div>
+    <div class="tab" onclick="switchTab(this,'drogerie')">Drogerie</div>
+  </div>
+
+  <div class="product-list" id="product-list"></div>
+
+  <div class="cart-footer">
+    <div class="cart-summary">
+      <div>
+        <div class="cart-label">Celkem s DPH</div>
+        <div class="cart-items-count" id="items-count">Košík je prázdný</div>
+      </div>
+      <div class="cart-total" id="cart-total">0,00 Kč</div>
+    </div>
+    <button class="checkout-btn" onclick="sendPrompt('Chci dokončit objednávku, mám v košíku: ' + getCartSummary())">Objednat →</button>
+  </div>
+</div>
+
+<script>
+const catalog = {
+  potraviny: [
+    { id:1, name:'Celozrnný chléb', unit:'750 g', price:42.90, vat:15, emoji:'🍞' },
+    { id:2, name:'Mléko plnotučné', unit:'1 l', price:26.50, vat:15, emoji:'🥛' },
+    { id:3, name:'Vejce M', unit:'10 ks', price:58.90, vat:15, emoji:'🥚' },
+    { id:4, name:'Máslo 82%', unit:'250 g', price:69.90, vat:15, emoji:'🧈' },
+    { id:5, name:'Kuřecí prsa', unit:'1 kg', price:189.00, vat:15, emoji:'🍗' },
+    { id:6, name:'Rajčata cherry', unit:'250 g', price:34.90, vat:15, emoji:'🍅' },
+  ],
+  napoje: [
+    { id:7, name:'Kofola originál', unit:'1,5 l', price:29.90, vat:21, emoji:'🥤' },
+    { id:8, name:'Mattoni perlivá', unit:'1,5 l', price:19.90, vat:21, emoji:'💧' },
+    { id:9, name:'Džus pomeranč', unit:'1 l', price:44.90, vat:21, emoji:'🍊' },
+    { id:10, name:'Pivo Pilsner', unit:'6×0,5 l', price:119.00, vat:21, emoji:'🍺' },
+    { id:11, name:'Káva mletá', unit:'250 g', price:149.00, vat:21, emoji:'☕' },
+    { id:12, name:'Zelený čaj', unit:'20 sáčků', price:59.90, vat:21, emoji:'🍵' },
+  ],
+  drogerie: [
+    { id:13, name:'Prací gel Ariel', unit:'2,37 l / 43 dávek', price:289.00, vat:21, emoji:'🧴' },
+    { id:14, name:'Šampon Pantene', unit:'400 ml', price:129.00, vat:21, emoji:'🧼' },
+    { id:15, name:'Toaletní papír', unit:'16 rolí', price:149.90, vat:21, emoji:'🧻' },
+    { id:16, name:'Zubní pasta', unit:'75 ml', price:49.90, vat:21, emoji:'🪥' },
+    { id:17, name:'Deodorant Rexona', unit:'150 ml', price:89.90, vat:21, emoji:'🌿' },
+    { id:18, name:'Mycí houbička', unit:'3 ks', price:29.90, vat:21, emoji:'🫧' },
+  ]
+};
+
+const cart = {};
+let currentTab = 'potraviny';
+
+function switchTab(el, tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTab = tab;
+  renderProducts();
+}
+
+function renderProducts() {
+  const list = document.getElementById('product-list');
+  const products = catalog[currentTab];
+  list.innerHTML = products.map(p => {
+    const qty = cart[p.id] || 0;
+    const qtyHTML = qty === 0
+      ? `<button class="qty-btn add-first" onclick="change(${p.id},1)">+</button>`
+      : `<div class="qty-control">
+          <button class="qty-btn" onclick="change(${p.id},-1)">−</button>
+          <div class="qty-val">${qty}</div>
+          <button class="qty-btn" onclick="change(${p.id},1)">+</button>
+        </div>`;
+    return `<div class="product-card">
+      <div class="product-img">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-unit">${p.unit}</div>
+        <div class="product-price">${p.price.toFixed(2).replace('.',',')} Kč</div>
+        <div class="product-vat">vč. ${p.vat}% DPH</div>
+      </div>
+      ${qtyHTML}
+    </div>`;
+  }).join('');
+}
+
+function change(id, delta) {
+  const qty = (cart[id] || 0) + delta;
+  if (qty <= 0) delete cart[id]; else cart[id] = qty;
+  updateFooter();
+  renderProducts();
+}
+
+function updateFooter() {
+  let total = 0, count = 0;
+  const allProducts = [...catalog.potraviny, ...catalog.napoje, ...catalog.drogerie];
+  for (const [id, qty] of Object.entries(cart)) {
+    const p = allProducts.find(x => x.id == id);
+    if (p) { total += p.price * qty; count += qty; }
+  }
+  document.getElementById('cart-total').textContent = total.toFixed(2).replace('.',',') + ' Kč';
+  document.getElementById('cart-badge').textContent = count;
+  document.getElementById('items-count').textContent = count > 0 ? `${count} položek v košíku` : 'Košík je prázdný';
+}
+
+function getCartSummary() {
+  const allProducts = [...catalog.potraviny, ...catalog.napoje, ...catalog.drogerie];
+  return Object.entries(cart).map(([id,qty]) => {
+    const p = allProducts.find(x => x.id == id);
+    return p ? `${p.name} ×${qty}` : '';
+  }).filter(Boolean).join(', ');
+}
+
+function showCart() {
+  const summary = getCartSummary();
+  if (summary) sendPrompt('Ukaž mi přehled košíku: ' + summary);
+  else sendPrompt('Košík je prázdný, co doporučuješ koupit?');
+}
+
+renderProducts();
+</script>

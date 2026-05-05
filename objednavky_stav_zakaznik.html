@@ -1,0 +1,279 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:var(--font-sans);background:var(--color-background-tertiary);min-height:700px}
+.screen{display:none;flex-direction:column}
+.screen.active{display:flex}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.topbar-title{font-size:16px;font-weight:500;flex:1}
+.back-btn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;font-size:13px;padding:0;flex-shrink:0}
+.nav{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;flex-shrink:0}
+.nav-tab{flex:1;padding:10px 8px;font-size:13px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;color:var(--color-text-secondary)}
+.nav-tab.active{color:#0F6E56;border-bottom-color:#1D9E75;font-weight:500}
+.content{padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:14px}
+.card-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:3px 9px;border-radius:99px;font-weight:500;gap:4px}
+.b-nova{background:#FCEBEB;color:#A32D2D}
+.b-prijata{background:#E6F1FB;color:#0C447C}
+.b-pripravuje{background:#FAEEDA;color:#633806}
+.b-pripravena{background:#EEEDFE;color:#3C3489}
+.b-dorucena{background:#E1F5EE;color:#085041}
+.b-zrusena{background:#F1EFE8;color:#444441}
+.order-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:14px;cursor:pointer}
+.order-card:hover{border-color:var(--color-border-secondary)}
+.order-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.order-id{font-size:15px;font-weight:500}
+.order-total{font-size:15px;font-weight:500;color:#0F6E56}
+.order-meta{font-size:12px;color:var(--color-text-secondary);margin-bottom:8px}
+.order-items-preview{display:flex;gap:6px;flex-wrap:wrap}
+.item-chip{font-size:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:3px 8px;color:var(--color-text-secondary)}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-step{display:flex;gap:12px;align-items:flex-start}
+.tl-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:28px}
+.tl-dot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid transparent}
+.tl-dot.done{background:#1D9E75;border-color:#1D9E75}
+.tl-dot.active{background:var(--color-background-primary);border-color:#1D9E75}
+.tl-dot.wait{background:var(--color-background-secondary);border-color:var(--color-border-tertiary)}
+.tl-line{width:2px;flex:1;min-height:28px;margin:2px 0}
+.tl-line.done{background:#1D9E75}
+.tl-line.wait{background:var(--color-border-tertiary)}
+.tl-right{padding-bottom:24px;flex:1;min-width:0}
+.tl-label{font-size:14px;font-weight:500;margin-bottom:2px}
+.tl-label.wait{color:var(--color-text-tertiary)}
+.tl-sub{font-size:12px;color:var(--color-text-secondary)}
+.tl-time{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.detail-items{display:flex;flex-direction:column;gap:0}
+.detail-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.detail-item:last-child{border-bottom:none}
+.di-emoji{font-size:22px;width:32px;text-align:center;flex-shrink:0}
+.di-name{flex:1;font-size:14px}
+.di-qty{font-size:12px;color:var(--color-text-secondary)}
+.di-price{font-size:14px;font-weight:500;color:#0F6E56;flex-shrink:0}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;border-top:0.5px solid var(--color-border-secondary);margin-top:4px}
+.total-label{font-size:13px;color:var(--color-text-secondary)}
+.total-val{font-size:18px;font-weight:500}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-val{font-size:20px;font-weight:500}
+.avatar{width:30px;height:30px;border-radius:50%;background:#1D9E75;color:#E1F5EE;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-bar{background:#E6F1FB;border-radius:var(--border-radius-md);padding:10px 12px;display:flex;align-items:center;gap:10px;border:0.5px solid #B5D4F4}
+.notif-bar svg{flex-shrink:0}
+.notif-text{font-size:13px;color:#0C447C;flex:1}
+</style>
+
+<h2 class="sr-only">Přehled objednávek zákazníka se sledováním stavu a detailem</h2>
+
+<div class="app" id="app">
+
+  <div id="s-main" class="screen active">
+    <div class="topbar">
+      <div class="topbar-title">Moje objednávky</div>
+      <div class="avatar">JN</div>
+    </div>
+    <div class="nav">
+      <div class="nav-tab active" onclick="filterTab(this,'vse')">Všechny</div>
+      <div class="nav-tab" onclick="filterTab(this,'aktivni')">Aktivní</div>
+      <div class="nav-tab" onclick="filterTab(this,'dokoncene')">Dokončené</div>
+    </div>
+    <div class="content" id="orders-list"></div>
+  </div>
+
+  <div id="s-detail" class="screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="show('s-main')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Zpět
+      </button>
+      <div class="topbar-title" id="detail-title">Objednávka</div>
+    </div>
+    <div class="content" id="detail-content"></div>
+  </div>
+
+</div>
+
+<script>
+const ORDERS = [
+  {
+    id:'#0042', date:'Dnes 14:32', total:1082.50,
+    status:'pripravuje',
+    statusTs:{'nova':'Dnes 14:32','prijata':'Dnes 14:35','pripravuje':'Dnes 14:50'},
+    items:[
+      {emoji:'🍞',name:'Celozrnný chléb',qty:6,price:42.90},
+      {emoji:'🥛',name:'Mléko plnotučné',qty:2,price:26.50},
+      {emoji:'🥚',name:'Vejce M',qty:1,price:58.90},
+      {emoji:'🧈',name:'Máslo 82%',qty:7,price:69.90},
+      {emoji:'🍗',name:'Kuřecí prsa',qty:1,price:189.00},
+      {emoji:'🍅',name:'Rajčata cherry',qty:1,price:34.90},
+    ]
+  },
+  {
+    id:'#0041', date:'Dnes 11:15', total:348.00,
+    status:'pripravena',
+    statusTs:{'nova':'Dnes 11:15','prijata':'Dnes 11:18','pripravuje':'Dnes 11:30','pripravena':'Dnes 11:55'},
+    items:[
+      {emoji:'🥤',name:'Kofola originál',qty:3,price:29.90},
+      {emoji:'💧',name:'Mattoni perlivá',qty:4,price:19.90},
+      {emoji:'🧴',name:'Prací gel Ariel',qty:1,price:289.00},
+    ]
+  },
+  {
+    id:'#0040', date:'Včera 17:44', total:756.80,
+    status:'dorucena',
+    statusTs:{'nova':'Včera 17:44','prijata':'Včera 17:47','pripravuje':'Včera 18:10','pripravena':'Včera 18:30','dorucena':'Včera 18:45'},
+    items:[
+      {emoji:'🍞',name:'Celozrnný chléb',qty:3,price:42.90},
+      {emoji:'🧻',name:'Toaletní papír',qty:2,price:149.90},
+      {emoji:'☕',name:'Káva mletá',qty:1,price:149.00},
+      {emoji:'🥛',name:'Mléko plnotučné',qty:4,price:26.50},
+    ]
+  },
+  {
+    id:'#0038', date:'4. 5. 2026', total:229.90,
+    status:'dorucena',
+    statusTs:{'nova':'4.5 09:10','prijata':'4.5 09:14','pripravuje':'4.5 09:30','pripravena':'4.5 09:50','dorucena':'4.5 10:05'},
+    items:[
+      {emoji:'🧼',name:'Šampon Pantene',qty:1,price:129.00},
+      {emoji:'🪥',name:'Zubní pasta',qty:2,price:49.90},
+    ]
+  },
+];
+
+const STEPS = [
+  {key:'nova',     label:'Objednávka přijata',       sub:'Vaše objednávka byla úspěšně odeslána.'},
+  {key:'prijata',  label:'Potvrzena adminem',         sub:'Objednávka byla přijata do systému.'},
+  {key:'pripravuje',label:'Připravuje se',            sub:'Pracujeme na přípravě vašeho zboží.'},
+  {key:'pripravena',label:'Připravena k vyzvednutí',  sub:'Zboží čeká na vyzvednutí nebo rozvoz.'},
+  {key:'dorucena', label:'Doručena',                  sub:'Objednávka byla úspěšně předána.'},
+];
+
+const STATUS_ORDER = ['nova','prijata','pripravuje','pripravena','dorucena'];
+
+function statusIdx(s){ return STATUS_ORDER.indexOf(s); }
+
+const BADGE_CLASS = {nova:'b-nova',prijata:'b-prijata',pripravuje:'b-pripravuje',pripravena:'b-pripravena',dorucena:'b-dorucena',zrusena:'b-zrusena'};
+const BADGE_LABEL = {nova:'Nová',prijata:'Přijata',pripravuje:'Připravuje se',pripravena:'Připravena',dorucena:'Doručena',zrusena:'Zrušena'};
+
+let currentFilter = 'vse';
+
+function filterTab(el, f){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = f;
+  renderList();
+}
+
+function renderList(){
+  const el = document.getElementById('orders-list');
+  let orders = ORDERS;
+  if(currentFilter==='aktivni') orders = ORDERS.filter(o=>o.status!=='dorucena'&&o.status!=='zrusena');
+  if(currentFilter==='dokoncene') orders = ORDERS.filter(o=>o.status==='dorucena'||o.status==='zrusena');
+
+  const activeOrders = ORDERS.filter(o=>o.status!=='dorucena'&&o.status!=='zrusena');
+  let html = '';
+
+  if(currentFilter!=='dokoncene' && activeOrders.length){
+    html += `<div class="notif-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div class="notif-text">Máte ${activeOrders.length} aktivní ${activeOrders.length===1?'objednávku':'objednávky'} — klepněte pro detail a stav.</div>
+    </div>`;
+  }
+
+  html += orders.map(o=>{
+    const preview = o.items.slice(0,3).map(i=>`<span class="item-chip">${i.emoji} ${i.name}</span>`).join('');
+    const more = o.items.length>3?`<span class="item-chip">+${o.items.length-3} další</span>`:'';
+    return `<div class="order-card" onclick="showDetail('${o.id}')">
+      <div class="order-head">
+        <span class="order-id">${o.id}</span>
+        <span class="order-total">${o.total.toFixed(2).replace('.',',')} Kč</span>
+      </div>
+      <div class="order-meta">${o.date} · ${o.items.length} položek</div>
+      <div style="margin-bottom:10px"><span class="badge ${BADGE_CLASS[o.status]}">${BADGE_LABEL[o.status]}</span></div>
+      <div class="order-items-preview">${preview}${more}</div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = html;
+}
+
+function showDetail(id){
+  const o = ORDERS.find(x=>x.id===id);
+  if(!o) return;
+  document.getElementById('detail-title').textContent = o.id;
+
+  const curIdx = statusIdx(o.status);
+  const tlHTML = STEPS.map((step,i)=>{
+    const done = i < curIdx;
+    const active = i === curIdx;
+    const wait = i > curIdx;
+    const dotClass = done?'done':active?'active':'wait';
+    const lineClass = i < curIdx ? 'done' : 'wait';
+    const isLast = i===STEPS.length-1;
+    const ts = o.statusTs[step.key] ? `<div class="tl-time">${o.statusTs[step.key]}</div>` : '';
+    const checkIcon = done ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#E1F5EE" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` :
+                     active ? `<div style="width:8px;height:8px;border-radius:50%;background:#1D9E75"></div>` : '';
+    return `<div class="tl-step">
+      <div class="tl-left">
+        <div class="tl-dot ${dotClass}">${checkIcon}</div>
+        ${!isLast?`<div class="tl-line ${lineClass}"></div>`:''}
+      </div>
+      <div class="tl-right">
+        <div class="tl-label${wait?' wait':''}">${step.label}</div>
+        <div class="tl-sub">${step.sub}</div>
+        ${ts}
+      </div>
+    </div>`;
+  }).join('');
+
+  const itemsHTML = o.items.map(i=>`
+    <div class="detail-item">
+      <div class="di-emoji">${i.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div class="di-name">${i.name}</div>
+        <div class="di-qty">×${i.qty}</div>
+      </div>
+      <div class="di-price">${(i.price*i.qty).toFixed(2).replace('.',',')} Kč</div>
+    </div>`).join('');
+
+  const total = o.items.reduce((s,i)=>s+i.price*i.qty,0);
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:3px">${o.date}</div>
+          <span class="badge ${BADGE_CLASS[o.status]}">${BADGE_LABEL[o.status]}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--color-text-secondary)">Celkem</div>
+          <div style="font-size:18px;font-weight:500;color:#0F6E56">${o.total.toFixed(2).replace('.',',')} Kč</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Stav objednávky</div>
+      <div class="timeline">${tlHTML}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Položky objednávky</div>
+      <div class="detail-items">${itemsHTML}</div>
+      <div class="total-row">
+        <span class="total-label">Celkem s DPH</span>
+        <span class="total-val">${total.toFixed(2).replace('.',',')} Kč</span>
+      </div>
+    </div>
+  `;
+
+  show('s-detail');
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+renderList();
+</script>

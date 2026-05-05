@@ -1,0 +1,447 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:var(--font-sans);background:var(--color-background-tertiary);min-height:600px}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#1D9E75;color:#E1F5EE;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.topbar-info{flex:1}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-sub{font-size:12px;color:var(--color-text-secondary)}
+.notif-btn{position:relative;width:36px;height:36px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#E24B4A}
+.nav{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-tab{padding:10px 14px;font-size:12px;white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent;color:var(--color-text-secondary)}
+.nav-tab.active{color:#0F6E56;border-bottom-color:#1D9E75;font-weight:500}
+.content{padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:14px}
+.card-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;font-size:14px;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.field textarea{height:56px;resize:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toggle-group{display:flex;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);overflow:hidden}
+.toggle-opt{flex:1;padding:8px 4px;font-size:12px;text-align:center;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-primary)}
+.toggle-opt.active{background:#1D9E75;color:#E1F5EE;font-weight:500}
+.photo-upload{border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--color-text-tertiary)}
+.photo-upload svg{width:18px;height:18px;opacity:.5}
+.photo-upload span{font-size:12px}
+.btn-primary{width:100%;padding:11px;background:#1D9E75;color:#E1F5EE;border:none;border-radius:var(--border-radius-lg);font-size:14px;font-weight:500;cursor:pointer}
+.btn-primary:hover{background:#0F6E56}
+.btn-outline{padding:8px 14px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;color:var(--color-text-primary);display:flex;align-items:center;gap:6px}
+.btn-outline:hover{background:var(--color-background-secondary)}
+.product-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.product-row:last-child{border-bottom:none;padding-bottom:0}
+.prod-thumb{width:42px;height:42px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.prod-info{flex:1;min-width:0}
+.prod-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-meta{font-size:12px;color:var(--color-text-secondary);margin-top:1px}
+.prod-price{font-size:14px;font-weight:500;color:#0F6E56;flex-shrink:0}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:500}
+.badge-kus{background:#E1F5EE;color:#085041}
+.badge-bal{background:#E6F1FB;color:#0C447C}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-val{font-size:20px;font-weight:500}
+.order-row{padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.order-row:last-child{border-bottom:none;padding-bottom:0}
+.order-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.order-id{font-size:13px;font-weight:500}
+.order-total{font-size:13px;font-weight:500;color:#0F6E56}
+.order-meta{font-size:12px;color:var(--color-text-secondary)}
+.order-status{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500;margin-top:4px}
+.s-done{background:#E1F5EE;color:#085041}
+.s-new{background:#FCEBEB;color:#A32D2D}
+.s-prep{background:#FAEEDA;color:#633806}
+.info-field{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:14px}
+.info-field:last-child{border-bottom:none}
+.info-label{color:var(--color-text-secondary);font-size:13px}
+.section{display:none}
+.section.active{display:flex;flex-direction:column;gap:10px}
+.notif-panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:12px;display:none;flex-direction:column;gap:8px;position:relative;z-index:5}
+.notif-panel.open{display:flex}
+.notif-item{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:var(--border-radius-md);background:var(--color-background-secondary)}
+.notif-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ni-new{background:#FCEBEB}
+.ni-done{background:#E1F5EE}
+.ni-export{background:#E6F1FB}
+.notif-text{font-size:13px;flex:1}
+.notif-time{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.notif-unread{width:6px;height:6px;border-radius:50%;background:#E24B4A;margin-top:5px;flex-shrink:0}
+.export-row{display:flex;gap:8px;flex-wrap:wrap}
+.pdf-preview{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;font-size:13px;border:0.5px solid var(--color-border-tertiary)}
+.pdf-line{display:flex;justify-content:space-between;padding:3px 0;font-size:12px}
+.pdf-line.total{font-weight:500;font-size:13px;border-top:0.5px solid var(--color-border-tertiary);margin-top:6px;padding-top:6px}
+.pdf-header{font-size:14px;font-weight:500;margin-bottom:8px}
+.pdf-sub{font-size:11px;color:var(--color-text-secondary);margin-bottom:8px}
+.notif-settings .field{margin-bottom:8px}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.switch-row:last-child{border-bottom:none}
+.switch-label{font-size:14px}
+.switch{width:36px;height:20px;border-radius:99px;background:var(--color-border-secondary);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.switch.on{background:#1D9E75}
+.switch::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:white;top:3px;left:3px;transition:left .2s}
+.switch.on::after{left:19px}
+</style>
+
+<h2 class="sr-only">Admin panel eshopu v2 s notifikacemi a exportem PDF</h2>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="avatar">AD</div>
+    <div class="topbar-info">
+      <div class="topbar-title">Admin panel</div>
+      <div class="topbar-sub">Potraviny Novák · Ostrava</div>
+    </div>
+    <div class="notif-btn" onclick="toggleNotif()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="notif-dot" id="notif-dot"></div>
+    </div>
+  </div>
+
+  <div id="notif-panel" class="notif-panel" style="margin:0 12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <span style="font-size:13px;font-weight:500">Oznámení</span>
+      <span style="font-size:12px;color:var(--color-text-secondary);cursor:pointer" onclick="markRead()">Označit vše jako přečtené</span>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon ni-new"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A32D2D" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg></div>
+      <div style="flex:1"><div class="notif-text">Nová objednávka <strong>#0042</strong> — 1 082,50 Kč</div><div class="notif-time">Dnes 14:32</div></div>
+      <div class="notif-unread" id="nd1"></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon ni-new"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A32D2D" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg></div>
+      <div style="flex:1"><div class="notif-text">Nová objednávka <strong>#0041</strong> — 348,00 Kč</div><div class="notif-time">Dnes 11:15</div></div>
+      <div class="notif-unread" id="nd2"></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon ni-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div style="flex:1"><div class="notif-text">Objednávka <strong>#0040</strong> vyřízena</div><div class="notif-time">Včera 17:44</div></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-tab active" onclick="sw(this,'produkty')">Produkty</div>
+    <div class="nav-tab" onclick="sw(this,'pridat')">Přidat zboží</div>
+    <div class="nav-tab" onclick="sw(this,'objednavky')">Objednávky</div>
+    <div class="nav-tab" onclick="sw(this,'provozovna')">Provozovna</div>
+    <div class="nav-tab" onclick="sw(this,'nastaveni')">Nastavení</div>
+  </div>
+
+  <div class="content">
+
+    <div id="produkty" class="section active">
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-label">Aktivní produkty</div><div class="stat-val">18</div></div>
+        <div class="stat"><div class="stat-label">Dnešní tržby</div><div class="stat-val">1 430 Kč</div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-label">Objednávky dnes</div><div class="stat-val">2</div></div>
+        <div class="stat"><div class="stat-label">Čekají na vyřízení</div><div class="stat-val" style="color:#BA7517">2</div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span class="card-title" style="margin-bottom:0">Všechny produkty</span>
+          <button class="btn-outline" style="font-size:12px;padding:6px 10px" onclick="exportPDF('produkty')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export PDF
+          </button>
+        </div>
+        <div class="product-row"><div class="prod-thumb">🍞</div><div class="prod-info"><div class="prod-name">Celozrnný chléb</div><div class="prod-meta">750 g · <span class="badge badge-kus">po kusech</span></div></div><div class="prod-price">42,90 Kč</div></div>
+        <div class="product-row"><div class="prod-thumb">🥛</div><div class="prod-info"><div class="prod-name">Mléko plnotučné</div><div class="prod-meta">1 l · <span class="badge badge-kus">po kusech</span></div></div><div class="prod-price">26,50 Kč</div></div>
+        <div class="product-row"><div class="prod-thumb">🧻</div><div class="prod-info"><div class="prod-name">Toaletní papír</div><div class="prod-meta">16 rolí · <span class="badge badge-bal">jen balení</span></div></div><div class="prod-price">149,90 Kč</div></div>
+        <div class="product-row"><div class="prod-thumb">🍺</div><div class="prod-info"><div class="prod-name">Pivo Pilsner</div><div class="prod-meta">6×0,5 l · <span class="badge badge-bal">jen balení</span></div></div><div class="prod-price">119,00 Kč</div></div>
+        <div class="product-row"><div class="prod-thumb">🧈</div><div class="prod-info"><div class="prod-name">Máslo 82%</div><div class="prod-meta">250 g · <span class="badge badge-kus">po kusech</span></div></div><div class="prod-price">69,90 Kč</div></div>
+      </div>
+    </div>
+
+    <div id="pridat" class="section">
+      <div class="card">
+        <div class="card-title">Základní info</div>
+        <div class="field"><label>Název produktu</label><input type="text" placeholder="např. Celozrnný chléb" id="p-name"/></div>
+        <div class="row2">
+          <div class="field"><label>Kategorie</label><select id="p-kat"><option>Potraviny</option><option>Nápoje</option><option>Drogerie</option></select></div>
+          <div class="field"><label>Balení / jednotka</label><input type="text" placeholder="750 g" id="p-bal"/></div>
+        </div>
+        <div class="field"><label>Popis (volitelný)</label><textarea placeholder="Krátký popis produktu..." id="p-desc"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Fotka produktu</div>
+        <div class="photo-upload" onclick="document.getElementById('file-input').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span id="file-label">Klepni pro nahrání fotky</span>
+        </div>
+        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="fileChosen(this)"/>
+      </div>
+      <div class="card">
+        <div class="card-title">Cena a DPH</div>
+        <div class="row2">
+          <div class="field"><label>Cena bez DPH (Kč)</label><input type="number" placeholder="35,00" id="p-cena" oninput="calcVat()"/></div>
+          <div class="field"><label>Sazba DPH</label><select id="p-dph" onchange="calcVat()"><option value="15">15 % — potraviny</option><option value="21">21 % — ostatní</option><option value="0">0 %</option></select></div>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;font-size:13px;display:flex;justify-content:space-between">
+          <span style="color:var(--color-text-secondary)">Cena s DPH</span>
+          <span style="font-weight:500" id="p-sdph">— Kč</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Způsob prodeje</div>
+        <div class="toggle-group" id="prodej-toggle" style="margin-bottom:8px">
+          <div class="toggle-opt active" onclick="setToggle('prodej-toggle',0)">Po kusech</div>
+          <div class="toggle-opt" onclick="setToggle('prodej-toggle',1)">Jen po balení</div>
+        </div>
+        <div style="font-size:12px;color:var(--color-text-tertiary)" id="prodej-hint">Zákazník si může vybrat libovolný počet kusů.</div>
+      </div>
+      <button class="btn-primary" onclick="saveProduct()">Uložit a přidat do katalogu ↗</button>
+      <div id="save-msg" style="display:none;text-align:center;font-size:13px;color:#0F6E56;padding:4px">Produkt byl uložen do localStorage!</div>
+    </div>
+
+    <div id="objednavky" class="section">
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-label">Celkem objednávek</div><div class="stat-val" id="stat-total-orders">5</div></div>
+        <div class="stat"><div class="stat-label">Celkové tržby</div><div class="stat-val" id="stat-total-rev">3 857 Kč</div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span class="card-title" style="margin-bottom:0">Historie objednávek</span>
+          <button class="btn-outline" style="font-size:12px;padding:6px 10px" onclick="exportPDF('objednavky')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export PDF
+          </button>
+        </div>
+        <div id="orders-list"></div>
+      </div>
+    </div>
+
+    <div id="provozovna" class="section">
+      <div class="card">
+        <div class="card-title">Informace o provozovně</div>
+        <div class="info-field"><span class="info-label">Název</span><span id="info-nazev">Potraviny Novák</span></div>
+        <div class="info-field"><span class="info-label">Adresa</span><span id="info-adresa">Hlavní 12, Ostrava</span></div>
+        <div class="info-field"><span class="info-label">IČO</span><span id="info-ico">12345678</span></div>
+        <div class="info-field"><span class="info-label">Telefon</span><span id="info-tel">+420 777 123 456</span></div>
+        <div class="info-field"><span class="info-label">E-mail</span><span id="info-email">novak@potraviny.cz</span></div>
+        <div class="info-field"><span class="info-label">Po – Pá</span><span id="info-pf">7:00 – 19:00</span></div>
+        <div class="info-field"><span class="info-label">Sobota</span><span id="info-so">8:00 – 13:00</span></div>
+        <div class="info-field"><span class="info-label">Neděle</span><span id="info-ne">Zavřeno</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Upravit údaje</div>
+        <div class="field"><label>Název provozovny</label><input type="text" id="e-nazev" value="Potraviny Novák"/></div>
+        <div class="field"><label>Adresa</label><input type="text" id="e-adresa" value="Hlavní 12, Ostrava"/></div>
+        <div class="row2">
+          <div class="field"><label>IČO</label><input type="text" id="e-ico" value="12345678"/></div>
+          <div class="field"><label>Telefon</label><input type="text" id="e-tel" value="+420 777 123 456"/></div>
+        </div>
+        <div class="field"><label>E-mail</label><input type="text" id="e-email" value="novak@potraviny.cz"/></div>
+        <div class="row2">
+          <div class="field"><label>Po – Pá</label><input type="text" id="e-pf" value="7:00 – 19:00"/></div>
+          <div class="field"><label>Sobota</label><input type="text" id="e-so" value="8:00 – 13:00"/></div>
+        </div>
+        <div class="field"><label>Neděle</label><input type="text" id="e-ne" value="Zavřeno"/></div>
+        <button class="btn-primary" onclick="saveProvozovna()">Uložit změny</button>
+        <div id="prov-msg" style="display:none;text-align:center;font-size:13px;color:#0F6E56;padding:4px;margin-top:6px">Uloženo!</div>
+      </div>
+    </div>
+
+    <div id="nastaveni" class="section">
+      <div class="card">
+        <div class="card-title">Notifikace</div>
+        <div class="switch-row"><span class="switch-label">Nová objednávka</span><div class="switch on" id="sw-nova" onclick="toggleSwitch('sw-nova')"></div></div>
+        <div class="switch-row"><span class="switch-label">Objednávka vyřízena</span><div class="switch on" id="sw-done" onclick="toggleSwitch('sw-done')"></div></div>
+        <div class="switch-row"><span class="switch-label">Denní přehled tržeb</span><div class="switch" id="sw-daily" onclick="toggleSwitch('sw-daily')"></div></div>
+        <div class="switch-row"><span class="switch-label">Upozornění na nízký sklad</span><div class="switch" id="sw-sklad" onclick="toggleSwitch('sw-sklad')"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Záloha a export</div>
+        <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px">Data se ukládají lokálně v prohlížeči. Pro cloudové zálohování připoj Supabase nebo Firebase.</div>
+        <div class="export-row">
+          <button class="btn-outline" onclick="exportPDF('objednavky')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            PDF objednávky
+          </button>
+          <button class="btn-outline" onclick="exportPDF('produkty')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            PDF katalog
+          </button>
+        </div>
+        <div style="margin-top:10px">
+          <button class="btn-outline" onclick="exportJSON()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Záloha JSON (všechna data)
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Spuštění na telefonu</div>
+        <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.6">
+          <div style="margin-bottom:6px">1. Nahraj soubory na <strong style="color:var(--color-text-primary)">Vercel.com</strong> nebo <strong style="color:var(--color-text-primary)">Netlify.com</strong> (zdarma)</div>
+          <div style="margin-bottom:6px">2. Dostaneš URL adresu — otevři ji v mobilu</div>
+          <div>3. V prohlížeči klepni <em>Přidat na plochu</em> → ikona jako appka</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const DEFAULT_ORDERS = [
+  {id:'#0042',total:1082.50,date:'Dnes 14:32',items:6,status:'new'},
+  {id:'#0041',total:348.00,date:'Dnes 11:15',items:3,status:'prep'},
+  {id:'#0040',total:756.80,date:'Včera 17:44',items:9,status:'done'},
+  {id:'#0039',total:229.90,date:'Včera 09:20',items:2,status:'done'},
+  {id:'#0038',total:1440.00,date:'4. 5. 2026',items:12,status:'done'},
+];
+const DEFAULT_PROV = {nazev:'Potraviny Novák',adresa:'Hlavní 12, Ostrava',ico:'12345678',tel:'+420 777 123 456',email:'novak@potraviny.cz',pf:'7:00 – 19:00',so:'8:00 – 13:00',ne:'Zavřeno'};
+
+function loadData(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch(e) { return def; }
+}
+function saveData(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+}
+
+let orders = loadData('eshop_orders', DEFAULT_ORDERS);
+let provozovna = loadData('eshop_prov', DEFAULT_PROV);
+let products = loadData('eshop_products', []);
+
+function renderOrders() {
+  const sl = {new:'s-new',prep:'s-prep',done:'s-done'};
+  const stl = {new:'Nová',prep:'Připravuje se',done:'Vyřízená'};
+  let total = orders.reduce((s,o)=>s+o.total,0);
+  document.getElementById('stat-total-orders').textContent = orders.length;
+  document.getElementById('stat-total-rev').textContent = Math.round(total).toLocaleString('cs-CZ') + ' Kč';
+  document.getElementById('orders-list').innerHTML = orders.map(o=>`
+    <div class="order-row">
+      <div class="order-head"><span class="order-id">${o.id}</span><span class="order-total">${o.total.toFixed(2).replace('.',',')} Kč</span></div>
+      <div class="order-meta">${o.date} · ${o.items} položek</div>
+      <div><span class="order-status ${sl[o.status]}">${stl[o.status]}</span></div>
+    </div>`).join('');
+}
+
+function loadProvozovna() {
+  ['nazev','adresa','ico','tel','email','pf','so','ne'].forEach(k=>{
+    const el = document.getElementById('info-'+k);
+    const inp = document.getElementById('e-'+k);
+    if(el) el.textContent = provozovna[k]||'';
+    if(inp) inp.value = provozovna[k]||'';
+  });
+}
+
+function saveProvozovna() {
+  ['nazev','adresa','ico','tel','email','pf','so','ne'].forEach(k=>{
+    const inp = document.getElementById('e-'+k);
+    if(inp) provozovna[k] = inp.value;
+  });
+  saveData('eshop_prov', provozovna);
+  loadProvozovna();
+  const msg = document.getElementById('prov-msg');
+  msg.style.display='block';
+  setTimeout(()=>msg.style.display='none',2000);
+}
+
+function saveProduct() {
+  const name = document.getElementById('p-name').value.trim();
+  if(!name){alert('Zadej název produktu');return;}
+  const prod = {
+    id: Date.now(),
+    name,
+    kat: document.getElementById('p-kat').value,
+    bal: document.getElementById('p-bal').value,
+    desc: document.getElementById('p-desc').value,
+    cena: parseFloat(document.getElementById('p-cena').value)||0,
+    dph: parseInt(document.getElementById('p-dph').value),
+    prodej: document.querySelectorAll('#prodej-toggle .toggle-opt')[1].classList.contains('active') ? 'baleni' : 'kus',
+  };
+  products.push(prod);
+  saveData('eshop_products', products);
+  const msg = document.getElementById('save-msg');
+  msg.style.display='block';
+  setTimeout(()=>msg.style.display='none',2500);
+  document.getElementById('p-name').value='';
+  document.getElementById('p-bal').value='';
+  document.getElementById('p-desc').value='';
+  document.getElementById('p-cena').value='';
+  document.getElementById('p-sdph').textContent='— Kč';
+}
+
+function calcVat() {
+  const base = parseFloat(document.getElementById('p-cena').value)||0;
+  const rate = parseInt(document.getElementById('p-dph').value)||0;
+  const total = base*(1+rate/100);
+  document.getElementById('p-sdph').textContent = total.toFixed(2).replace('.',',') + ' Kč';
+}
+
+function sw(el,id) {
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('notif-panel').classList.remove('open');
+}
+
+function setToggle(gid,idx) {
+  document.querySelectorAll('#'+gid+' .toggle-opt').forEach((o,i)=>o.classList.toggle('active',i===idx));
+  document.getElementById('prodej-hint').textContent = idx===0
+    ? 'Zákazník si může vybrat libovolný počet kusů.'
+    : 'Zákazník musí objednat celé balení najednou.';
+}
+
+let notifOpen = false;
+function toggleNotif() {
+  notifOpen = !notifOpen;
+  document.getElementById('notif-panel').classList.toggle('open', notifOpen);
+}
+function markRead() {
+  ['nd1','nd2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  document.getElementById('notif-dot').style.display='none';
+}
+
+function toggleSwitch(id) {
+  document.getElementById(id).classList.toggle('on');
+}
+
+function fileChosen(input) {
+  if(input.files && input.files[0]) {
+    document.getElementById('file-label').textContent = input.files[0].name;
+  }
+}
+
+function exportPDF(type) {
+  const prov = provozovna;
+  let content = '';
+  if(type==='objednavky') {
+    const rows = orders.map(o=>`${o.id}\t${o.date}\t${o.items} pol.\t${o.total.toFixed(2)} Kč`).join('\n');
+    const total = orders.reduce((s,o)=>s+o.total,0);
+    content = `PŘEHLED OBJEDNÁVEK\n${prov.nazev} | ${prov.adresa}\n${'─'.repeat(40)}\n${rows}\n${'─'.repeat(40)}\nCELKEM: ${total.toFixed(2)} Kč\nVygenerováno: ${new Date().toLocaleString('cs-CZ')}`;
+  } else {
+    content = `KATALOG PRODUKTŮ\n${prov.nazev} | ${prov.adresa}\n${'─'.repeat(40)}\nCelozrnný chléb\t750 g\t42,90 Kč\tpo kusech\nMléko plnotučné\t1 l\t26,50 Kč\tpo kusech\nToaletní papír\t16 rolí\t149,90 Kč\tjen balení\nPivo Pilsner\t6×0,5 l\t119,00 Kč\tjen balení\nMáslo 82%\t250 g\t69,90 Kč\tpo kusech\n${'─'.repeat(40)}\nVygenerováno: ${new Date().toLocaleString('cs-CZ')}`;
+  }
+  const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = (type==='objednavky'?'objednavky':'katalog')+'_'+new Date().toISOString().slice(0,10)+'.txt';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function exportJSON() {
+  const data = {
+    provozovna,
+    orders: loadData('eshop_orders', DEFAULT_ORDERS),
+    products: loadData('eshop_products', []),
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='eshop_zaloha_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+renderOrders();
+loadProvozovna();
+</script>
